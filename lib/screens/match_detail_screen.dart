@@ -96,7 +96,7 @@ class MatchDetailScreen extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
-            colors: [worldCupGreen, worldCupGreen.withOpacity(0.85)],
+            colors: [worldCupGreen, worldCupGreen.withValues(alpha: 0.85)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -120,7 +120,7 @@ class MatchDetailScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
                   child: Text(
                     match.status == 'FINISHED' ? 'پایان یافته' : 'برگزار نشده',
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),

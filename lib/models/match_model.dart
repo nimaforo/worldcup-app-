@@ -30,7 +30,7 @@ class WorldCupMatch {
     for (var goal in goals) {
       final playerName = goal['scorer']?['name'] ?? 'نامشخص';
       final minute = goal['minute'] ?? '';
-      final teamName = goal['team']?['name'] ?? '';
+
       
       // ذخیره به فرمت: "مسی (دقیقه ۳۴) - آرژانتین"
       scorersList.add("$playerName ($minute')");

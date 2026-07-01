@@ -134,7 +134,7 @@ class _StandingsScreenState extends State<StandingsScreen> {
                                 Padding(padding: const EdgeInsets.all(8.0), child: Text(row['points'].toString(), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: worldCupGreen))),
                               ],
                             );
-                          }).toList(),
+                          }), 
                         ],
                       ),
                     ],

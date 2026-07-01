@@ -79,7 +79,7 @@ class TeamSquadScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: worldCupGreen.withOpacity(0.08),
+                  color: worldCupGreen.withValues(alpha: 0.08),
                   border: const Border(bottom: BorderSide(color: Colors.black12)),
                 ),
                 child: Row(
@@ -136,7 +136,7 @@ class TeamSquadScreen extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             child: ListTile(
                               leading: CircleAvatar(
-                                backgroundColor: worldCupGreen.withOpacity(0.1),
+                                backgroundColor: worldCupGreen.withValues(alpha: 0.1),
                                 radius: 18,
                                 child: const Icon(Icons.person, color: worldCupGreen, size: 20),
                               ),
@@ -161,7 +161,7 @@ class TeamSquadScreen extends StatelessWidget {
                               ),
                             ),
                           );
-                        }).toList(),
+                        }),
                       ],
                     );
                   },
