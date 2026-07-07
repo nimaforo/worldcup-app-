@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 import '../services/api_service.dart';
 
 class TeamSquadScreen extends StatelessWidget {
@@ -10,7 +11,23 @@ class TeamSquadScreen extends StatelessWidget {
   static const Color worldCupGreen = Color(0xFF003F2D);
   static const Color worldCupGold = Color(0xFFD4AF37);
 
-  // 📋 متد کمکی برای ترجمه و زیباسازی نام پست‌ها
+  // 🎨 لیست رنگ‌های شیک و ملایم برای پس‌زمینه آواتار بازیکنان
+  static const List<Color> avatarColors = [
+    Color(0xFF2A9D8F), Color(0xFFE76F51), Color(0xFFF4A261),
+    Color(0xFF457B9D), Color(0xFF1D3557), Color(0xFF6A4C93),
+    Color(0xFF8338EC), Color(0xFF3A86FF), Color(0xFF0077B6),
+  ];
+
+  // 📝 متد استخراج حروف اول نام بازیکن (مثلاً Lionel Messi -> LM)
+  String _getInitials(String name) {
+    if (name.isEmpty) return "P";
+    List<String> words = name.trim().split(' ');
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    return words[0][0].toUpperCase();
+  }
+
   String _getSectionTitle(String position) {
     switch (position) {
       case 'Goalkeeper': return 'دروازه‌بان‌ها (Goalkeepers)';
@@ -24,12 +41,16 @@ class TeamSquadScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: Text('لیست بازیکنان $teamName', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text('لیست بازیکنان $teamName', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 0.5)),
         backgroundColor: worldCupGreen,
         foregroundColor: Colors.white,
         centerTitle: true,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+        ),
       ),
       body: FutureBuilder<Map<String, dynamic>>(
         future: ApiService().getTeamSquad(teamId),
@@ -49,12 +70,8 @@ class TeamSquadScreen extends StatelessWidget {
             return const Center(child: Text('هیچ بازیکنی برای این تیم یافت نشد.'));
           }
 
-          // 🗂️ دسته‌بندی هوشمند بازیکنان بر اساس پست بازی
           Map<String, List<dynamic>> categorizedSquad = {
-            'Goalkeeper': [],
-            'Defence': [],
-            'Midfield': [],
-            'Offence': [],
+            'Goalkeeper': [], 'Defence': [], 'Midfield': [], 'Offence': [],
           };
 
           for (var player in squad) {
@@ -62,40 +79,43 @@ class TeamSquadScreen extends StatelessWidget {
             if (categorizedSquad.containsKey(pos)) {
               categorizedSquad[pos]!.add(player);
             } else {
-              // اگر پستی خارج از این ۴ دسته بود (مثلاً تستی)، در بخش مهاجمان یا سایرین قرار گیرد
               categorizedSquad['Offence']!.add(player);
             }
           }
 
-          // تبدیل نقش‌های پر شده به یک لیست برای ساخت داینامیک اسکرول
           final activeSections = categorizedSquad.keys
               .where((key) => categorizedSquad[key]!.isNotEmpty)
               .toList();
 
           return Column(
             children: [
-              // کارت هدر برای نمایش نام سرمربی
+              // 👑 هدر مدرن و شیشه‌ای برای سرمربی
               Container(
                 width: double.infinity,
+                margin: const EdgeInsets.all(14),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: worldCupGreen.withValues(alpha: 0.08),
-                  border: const Border(bottom: BorderSide(color: Colors.black12)),
+                  gradient: LinearGradient(
+                    colors: [worldCupGreen, worldCupGreen.withValues(alpha: 0.85)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(color: worldCupGreen.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 4)),
+                  ],
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.person_pin_rounded, color: worldCupGreen, size: 26),
-                    const SizedBox(width: 8),
+                    const Icon(Icons.psychology_rounded, color: worldCupGold, size: 28),
+                    const SizedBox(width: 12),
                     Text(
                       'سرمربی: $coach',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: worldCupGreen, fontSize: 14),
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 15),
                     ),
                   ],
                 ),
               ),
               
-              // لیست دسته‌بندی شده بازیکنان همراه با خط جداکننده
               Expanded(
                 child: ListView.builder(
                   physics: const BouncingScrollPhysics(),
@@ -107,56 +127,61 @@ class TeamSquadScreen extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 🛠️ خط جداکننده و عنوان پست بازی
                         Padding(
-                          padding: const EdgeInsets.only(top: 20.0, left: 16, right: 16, bottom: 8),
+                          padding: const EdgeInsets.only(top: 16.0, left: 16, right: 16, bottom: 8),
                           child: Row(
                             children: [
                               Text(
                                 _getSectionTitle(positionKey),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold, 
-                                  color: worldCupGreen, 
-                                  fontSize: 14
-                                ),
+                                style: const TextStyle(fontWeight: FontWeight.w800, color: worldCupGreen, fontSize: 14),
                               ),
                               const SizedBox(width: 10),
-                              const Expanded(
-                                child: Divider(color: worldCupGold, thickness: 1.5)
-                              ),
+                              const Expanded(child: Divider(color: worldCupGold, thickness: 1.5)),
                             ],
                           ),
                         ),
                         
-                        // رندر کردن بازیکنان مربوط به این پست خاص
                         ...playersInPosition.map((player) {
-                          return Card(
-                            margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                            elevation: 0.5,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          // اختصاص یک رنگ رندوم اما ثابت بر اساس نام بازیکن
+                          final int colorIndex = player['name'].toString().length % avatarColors.length;
+                          final Color avatarBg = avatarColors[colorIndex];
+
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2)),
+                              ],
+                            ),
                             child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                               leading: CircleAvatar(
-                                backgroundColor: worldCupGreen.withValues(alpha: 0.1),
-                                radius: 18,
-                                child: const Icon(Icons.person, color: worldCupGreen, size: 20),
+                                backgroundColor: avatarBg,
+                                radius: 20,
+                                child: Text(
+                                  _getInitials(player['name'] ?? ''),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+                                ),
                               ),
                               title: Text(
                                 player['name'] ?? 'نامشخص',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1A1A1A)),
                               ),
                               subtitle: Text(
                                 'ملیت: ${player['nationality'] ?? 'نامشخص'}',
-                                style: TextStyle(color: Colors.grey[600], fontSize: 11),
+                                style: const TextStyle(color: Colors.black45, fontSize: 11),
                               ),
                               trailing: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: Colors.grey[200],
-                                  borderRadius: BorderRadius.circular(6)
+                                  color: worldCupGreen.withValues(alpha: 0.06),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   'سن: ${player['dateOfBirth'] != null ? (DateTime.now().year - DateTime.parse(player['dateOfBirth']).year) : '--'}',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black87),
+                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: worldCupGreen),
                                 ),
                               ),
                             ),

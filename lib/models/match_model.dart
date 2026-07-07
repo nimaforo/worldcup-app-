@@ -7,7 +7,8 @@ class WorldCupMatch {
   final String status;
   final String date;
   final List<String> scorers; // لیست جدید برای ذخیره نام گل‌زنان
-
+  final String stage;
+  
   WorldCupMatch({
     required this.homeTeam,
     required this.awayTeam,
@@ -17,6 +18,7 @@ class WorldCupMatch {
     required this.status,
     required this.date,
     required this.scorers,
+    required this.stage
   });
 
   factory WorldCupMatch.fromJson(Map<String, dynamic> json) {
@@ -49,6 +51,7 @@ class WorldCupMatch {
       status: json['status'] ?? 'TIMED',
       date: formattedDate,
       scorers: scorersList,
+      stage: json['stage'] ?? 'GROUP_STAGE',
     );
   }
 }

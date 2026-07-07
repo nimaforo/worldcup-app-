@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/match_model.dart';
 import '../services/api_service.dart';
 import 'standings_screen.dart';
-import 'match_detail_screen.dart'; // اضافه شدن ایمپورت صفحه جزئیات
+import 'match_detail_screen.dart';
+import 'knockout_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,8 +16,11 @@ class _HomeScreenState extends State<HomeScreen> {
   final ApiService _apiService = ApiService();
   late Future<List<WorldCupMatch>> _matchesFuture;
   int _currentIndex = 0;
+  
+  // 🎯 انتقال متغیر فیلتر به داخل کلاس برای مدیریت درست State
+  String _selectedStageFilter = 'ALL'; 
 
-  // تم سبز رسمی جام جهانی ۲۰۲۶
+  // تم سبز رسمی جام جهانی
   static const Color worldCupGreen = Color(0xFF003F2D);
 
   @override
@@ -89,87 +93,153 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          final matches = snapshot.data ?? [];
-          if (matches.isEmpty) {
-            return const Center(child: Text('هیچ مسابقه‌ای یافت نشد.'));
-          }
+          final allMatches = snapshot.data ?? [];
+          
+          // 📜 چاپ نام مراحل دریافتی از سرور در دباگ کنسول برای عیب‌یابی راحت‌تر شما
+          debugPrint("Stages in API: ${allMatches.map((m) => m.stage).toSet()}");
 
-          return ListView.builder(
-            itemCount: matches.length,
-            itemBuilder: (context, index) {
-              final match = matches[index];
-              
-              // استفاده از InkWell برای فعال کردن قابلیت کلیک روی کل کارت
-              return InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MatchDetailScreen(match: match),
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  elevation: 3,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // تیم میزبان
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildTeamLogo(match.homeLogo),
-                              const SizedBox(height: 8),
-                              Text(match.homeTeam, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                            ],
-                          ),
-                        ),
-                        // نتیجه و وضعیت
-                        Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(8)),
-                              child: Text(match.score, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1)),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: match.status == 'FINISHED' ? Colors.grey[300] : Colors.green[100],
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                match.status == 'FINISHED' ? 'پایان یافته' : 'برگزار نشده',
-                                style: TextStyle(color: match.status == 'FINISHED' ? Colors.black54 : Colors.green[800], fontSize: 11, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(match.date, style: const TextStyle(color: Colors.grey, fontSize: 10)),
-                          ],
-                        ),
-                        // تیم میهمان
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildTeamLogo(match.awayLogo),
-                              const SizedBox(height: 8),
-                              Text(match.awayTeam, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+          // 🔍 فیلتر هوشمند مسابقات (اگر ALL بود فیلتر نمی‌کند)
+          final filteredMatches = _selectedStageFilter == 'ALL'
+              ? allMatches
+              : allMatches.where((match) => match.stage == _selectedStageFilter).toList();
+
+          return Column(
+            children: [
+              // 🗂️ نوار فیلتر مراحل افقی
+              Container(
+                height: 50,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                color: Colors.white,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  children: [
+                    _buildFilterChip('همه بازی‌ها', 'ALL'),
+                    _buildFilterChip('مرحله گروهی', 'GROUP_STAGE'),
+                    _buildFilterChip('یک‌شانزدهم نهایی', 'LAST_32'),
+                    _buildFilterChip('یک‌هشتم نهایی', 'LAST_16'),
+                    _buildFilterChip('یک‌چهارم نهایی', 'QUARTER_FINALS'),
+                    _buildFilterChip('نیمه نهایی', 'SEMI_FINALS'),
+                    _buildFilterChip('فینال', 'FINAL'),
+                  ],
                 ),
-              );
-            },
+              ),
+              
+              // ⚽ لیست بازی‌های فیلتر شده
+              Expanded(
+                child: filteredMatches.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'هیچ مسابقه‌ای در این مرحله ثبت نشده است.',
+                          style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filteredMatches.length,
+                        itemBuilder: (context, index) {
+                          final match = filteredMatches[index];
+                          
+                          return InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MatchDetailScreen(match: match),
+                                ),
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Card(
+                              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              elevation: 3,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    // تیم میزبان
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          _buildTeamLogo(match.homeLogo),
+                                          const SizedBox(height: 8),
+                                          Text(match.homeTeam, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                        ],
+                                      ),
+                                    ),
+                                    // نتیجه و وضعیت وسط کارت
+                                    Column(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                          decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(8)),
+                                          child: Text(match.score, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: match.status == 'FINISHED' ? Colors.grey[300] : Colors.green[100],
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: Text(
+                                            match.status == 'FINISHED' ? 'پایان یافته' : 'برگزار نشده',
+                                            style: TextStyle(color: match.status == 'FINISHED' ? Colors.black54 : Colors.green[800], fontSize: 11, fontWeight: FontWeight.w600),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(match.date, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+                                      ],
+                                    ),
+                                    // تیم میهمان
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          _buildTeamLogo(match.awayLogo),
+                                          const SizedBox(height: 8),
+                                          Text(match.awayTeam, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
           );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, String stageKey) {
+    final bool isSelected = _selectedStageFilter == stageKey;
+    
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: isSelected,
+        selectedColor: worldCupGreen,
+        backgroundColor: Colors.grey[200],
+        checkmarkColor: Colors.white,
+        labelStyle: TextStyle(
+          color: isSelected ? Colors.white : Colors.black87,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          fontSize: 12,
+        ),
+        onSelected: (bool selected) {
+          if (selected) {
+            setState(() {
+              _selectedStageFilter = stageKey;
+            });
+          }
         },
       ),
     );
@@ -180,6 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final List<Widget> pages = [
       _buildMatchesList(),
       const StandingsScreen(), 
+      const KnockoutScreen(),
     ];
 
     return Scaffold(
@@ -201,9 +272,20 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         selectedItemColor: worldCupGreen,
         unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.sports_soccer), label: 'مسابقات'),
-          BottomNavigationBarItem(icon: Icon(Icons.table_chart), label: 'جدول گروه‌ها'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.sports_soccer), 
+            label: 'مسابقات',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.table_chart), 
+            label: 'جدول گروه‌ها',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.emoji_events), 
+            label: 'مرحله حذفی',
+          ),
         ],
       ),
     );
