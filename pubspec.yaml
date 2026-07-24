@@ -1,5 +1,5 @@
 name: worldcup_app
-description: "A new Flutter project."
+description: "World Cup 2026 app - View live matches, standings, top performers and tournament details with real-time data from Zafronix API."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -18,6 +18,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
@@ -25,3 +26,9 @@ flutter:
     
   assets:
   - assets/images/
+flutter_launcher_icons:
+  image_path: "assets/images/icon.png"
+  android: true
+  ios: true
+  adaptive_icon_background: "#ffffff" 
+  adaptive_icon_foreground: "assets/images/icon.png"
