@@ -197,26 +197,16 @@ _buildPerformerSection(
 
 ## 👨‍💻 توسعه‌دهنده
 
-**Nima Foro**
+**Nima Foroutan**
 - GitHub: [@nimaforo](https://github.com/nimaforo)
-- Email: nima.foro@example.com
+- Email: nima.f.7.n@gmail.com
 
+**alireza ramezani**
+Github[alliRezaRamezani](https://github.com/alliRezaRamezani)
 ## 📄 لایسنس
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## 🙏 تشکر
+##
 
-- [Zafronix](https://zafronix.com) برای API عالی
-- [Flutter Community](https://flutter.dev) برای framework فوق‌العاده
-- تمام contributors و testers
 
-## 📞 پشتیبانی
-
-اگر مشکلی پیدا کردید یا پیشنهاد دارید:
-- Issues: [Create an issue](https://github.com/nimaforo/worldcup-app-/issues)
-- Pull Requests: ما از PR‌ها استقبال می‌کنیم!
-
----
-
-**نکته**: این اپلیکیشن برای مقاصد آموزشی و سرگرمی ساخته شده است.
